@@ -95,10 +95,8 @@ def main() -> None:
     keep = ["GEOID"] + [c for c in out.columns if c.startswith(("base_", "d_", "proj2030_"))]
     out[keep].to_parquet(PROCESSED / "trends_2020tracts.parquet", index=False)
 
-    populated = current.loc[current["total_pop"] > 0, "GEOID"]
-    coverage = out.set_index("GEOID").loc[
-        out["GEOID"].isin(populated), "base_pct_rent_burden30"
-    ].notna().mean()
+    populated = set(current.loc[current["total_pop"] > 0, "GEOID"])
+    coverage = out.loc[out["GEOID"].isin(populated), "base_pct_rent_burden30"].notna().mean()
     log(f"baseline coverage of populated 2020 tracts: {coverage:.1%}")
     if coverage < 0.97:
         log("WARNING: crosswalk coverage below 97% — inspect before trusting trends")

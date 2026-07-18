@@ -93,7 +93,7 @@ def diverging_map(gdf, counties, column, title, subtitle, out_name):
              edgecolor="none", linewidth=0,
              missing_kwds=NO_DATA_KWDS,
              legend=True,
-             legend_kwds={"loc": "lower right", "fmt": "{:+.2f}",
+             legend_kwds={"loc": "lower right", "fmt": "{:+.0f} pp",
                           "title": "Δ share, 2013→2023\n(percentage points)",
                           "fontsize": 9, "title_fontsize": 10,
                           "frameon": True, "framealpha": 1.0,
@@ -146,6 +146,7 @@ def main() -> None:
                  "homelessness_pressure_proxy", line_color="#ffffff")
 
     if "d_rent_burden30" in gdf.columns and gdf["d_rent_burden30"].notna().any():
+        gdf = gdf.assign(d_rent_burden30=gdf["d_rent_burden30"] * 100)  # pp for display
         diverging_map(gdf, counties, "d_rent_burden30",
                       "Change in renter cost burden, 2013 → 2023 — Massachusetts",
                       "Share of renter households paying ≥30% of income · "
