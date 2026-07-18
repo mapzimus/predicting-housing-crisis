@@ -1,0 +1,79 @@
+# Model configuration: normalization, index weights, transit bands, no-data
+# rules, classification. docs/methodology.md explains every choice; changing a
+# number here and re-running `make indices maps` is the intended experiment loop.
+
+normalization: percentile   # percentile | minmax | zscore
+
+classification:
+  scheme: quantiles
+  k: 5
+
+no_data:
+  min_population: 50            # tracts below this population -> no-data class
+  max_group_quarters_share: 0.5 # dorm/prison-dominated tracts -> no-data class
+
+# ---------------------------------------------------------------------------
+# Housing Stress Index (HSI) — domain weights (sum to 1.0).
+# Each domain score is the mean of its members' direction-aligned percentiles.
+hsi:
+  cost_burden:
+    weight: 0.40
+    members: [pct_rent_burden30, pct_rent_burden50, rent_to_income]
+  availability:
+    weight: 0.25
+    members: [rental_vacancy_inv, pct_overcrowded]
+  trajectory:                    # dropped (weights renormalized) in degraded mode
+    weight: 0.20
+    members: [d_rent_burden30, d_real_rent, d_real_value]
+  precarity:
+    weight: 0.15
+    members: [pct_poverty, pct_unemployed]
+
+# ---------------------------------------------------------------------------
+# Homelessness Pressure Proxy (HPP) — indicator weights (sum to 1.0).
+# Literature-based correlates of community-level homelessness (Byrne et al.
+# 2013; Glynn & Fox 2019; Colburn & Aldern 2022). This is a proxy composite:
+# observed PIT counts exist only at CoC level. Race/ethnicity is excluded from
+# all index inputs by design (equity validation overlay only).
+hpp:
+  pct_rent_burden50: 0.30
+  pct_poverty: 0.20
+  pct_overcrowded: 0.15
+  d_real_rent: 0.15              # dropped (renormalized) in degraded mode
+  svi_socioeconomic: 0.10        # CDC SVI RPL_THEME1
+  rental_vacancy_inv: 0.10       # tight rental market pressure
+
+# ---------------------------------------------------------------------------
+# Supportive-Housing Suitability Index — hierarchical weights.
+# The 0.35 opportunity-access block is the anti-concentration safeguard: the
+# index rewards proximity to transit, jobs, and absorptive multifamily fabric,
+# never remoteness.
+suitability:
+  need:
+    weight: 0.45
+    members: {hsi: 0.25, hpp: 0.20}
+  access:
+    weight: 0.35
+    members: {transit_score: 0.15, pct_multifamily5: 0.10, employment_rate: 0.10}
+  vulnerability:
+    weight: 0.20
+    members: {svi_overall: 0.10, ej_share: 0.10}
+
+# Distance bands (meters, EPSG:26986) from tract representative point to the
+# nearest station. Commuter-rail scores are multiplied by 0.85 (lower service
+# frequency than rapid transit); a tract keeps the better of the two scores.
+transit_bands:
+  - {max_m: 800, score: 100}
+  - {max_m: 1600, score: 75}
+  - {max_m: 3200, score: 50}
+  - {max_m: 8000, score: 25}
+  - {max_m: null, score: 10}    # beyond the last band
+commuter_rail_factor: 0.85
+
+# ---------------------------------------------------------------------------
+trend:
+  # Screening extrapolation only: x_2030 = x_2023 + factor * (x_2023 - x_2013)
+  extrapolation_factor: 0.7
+  # ACS 5-yr dollar estimates are inflation-adjusted to their end year.
+  # CPI-U annual averages: 2013 = 232.957, 2023 = 304.702 (BLS) -> ratio 1.308.
+  cpi_deflator_2013_to_2023: 1.308

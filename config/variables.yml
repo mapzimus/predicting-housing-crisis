@@ -1,0 +1,97 @@
+# Study area, data sources, and ACS variable definitions.
+# Every remote URL the pipeline touches lives here (not in code) so a rotted
+# link is a one-line fix. All endpoints verified live 2026-07-18.
+
+study_area:
+  state_fips: "25"
+  state_name: Massachusetts
+  # All 14 MA counties (used for the per-county ACS 2013 loop)
+  county_fips: ["001", "003", "005", "007", "009", "011", "013", "015",
+                "017", "019", "021", "023", "025", "027"]
+  expected_tracts_2020: 1620
+  expected_tracts_2010: 1478
+
+projection:
+  epsg_analysis: 26986   # NAD83 / Massachusetts Mainland State Plane (meters)
+  epsg_storage: 4326
+
+sources:
+  tracts_cb:
+    url: https://www2.census.gov/geo/tiger/GENZ2023/shp/cb_2023_25_tract_500k.zip
+    dest: census/cb_2023_25_tract_500k.zip
+  counties_cb:
+    # Counties ship nationally only (no per-state file); filter STATEFP==25 on read.
+    url: https://www2.census.gov/geo/tiger/GENZ2023/shp/cb_2023_us_county_500k.zip
+    dest: census/cb_2023_us_county_500k.zip
+  tract_rel:
+    url: https://www2.census.gov/geo/docs/maps-data/data/rel2020/tract/tab20_tract20_tract10_st25.txt
+    dest: census/tab20_tract20_tract10_st25.txt
+  hud_pit:
+    url: https://www.huduser.gov/portal/sites/default/files/xls/2007-2024-PIT-Counts-by-CoC.xlsb
+    dest: hud/2007-2024-PIT-Counts-by-CoC.xlsb
+  svi_ma:
+    url: https://svi.cdc.gov/Documents/Data/2022/csv/states/Massachusetts.csv
+    dest: svi/svi_2022_ma_tracts.csv
+  mbta_rapid:
+    url: https://s3.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/shapefiles/state/mbta_rapid_transit.zip
+    dest: massgis/mbta_rapid_transit.zip
+  trains:
+    url: https://s3.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/shapefiles/state/trains.zip
+    dest: massgis/trains.zip
+  ej2020:
+    url: https://s3.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/shapefiles/census2020/ej2020.zip
+    dest: massgis/ej2020.zip
+
+acs:
+  base_url: https://api.census.gov/data
+  current:
+    year: 2023
+    dataset: acs/acs5
+    geoid_vintage: 2020
+  baseline:
+    year: 2013
+    dataset: acs/acs5
+    geoid_vintage: 2010
+  # code -> short name. The API returns strings; sentinels <= -111111111 are
+  # nulled during ingest. Same variable set is pulled for both vintages
+  # (pre-flighted against each vintage's variables.json before querying).
+  variables:
+    B01003_001E: total_pop
+    B26001_001E: group_quarters_pop
+    B11001_001E: households
+    B19013_001E: median_hh_income
+    B25064_001E: median_gross_rent
+    B25077_001E: median_home_value
+    # Gross rent as % of household income (renter cost burden)
+    B25070_001E: rb_universe
+    B25070_007E: rb_30_34
+    B25070_008E: rb_35_39
+    B25070_009E: rb_40_49
+    B25070_010E: rb_50_plus
+    B25070_011E: rb_not_computed
+    # Occupancy / vacancy / tenure
+    B25002_001E: units_total
+    B25002_003E: units_vacant
+    B25003_001E: tenure_total
+    B25003_003E: renter_occupied
+    B25004_002E: vacant_for_rent
+    # Poverty and employment
+    B17001_001E: poverty_universe
+    B17001_002E: below_poverty
+    B23025_003E: civ_labor_force
+    B23025_004E: employed
+    B23025_005E: unemployed
+    # Occupants per room (overcrowding = >1.00 per room, owner + renter)
+    B25014_001E: opr_universe
+    B25014_005E: own_crowd_101_150
+    B25014_006E: own_crowd_151_200
+    B25014_007E: own_crowd_201_plus
+    B25014_011E: rent_crowd_101_150
+    B25014_012E: rent_crowd_151_200
+    B25014_013E: rent_crowd_201_plus
+    # Units in structure (multifamily fabric = 5+ units: _006.._009)
+    B25024_001E: structures_universe
+    B25024_006E: units_5_9
+    B25024_007E: units_10_19
+    B25024_008E: units_20_49
+    B25024_009E: units_50_plus

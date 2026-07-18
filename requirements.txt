@@ -1,0 +1,23 @@
+# Core data stack
+pandas>=2.2,<3
+pyarrow>=16
+requests>=2.32
+PyYAML>=6.0
+
+# Geospatial
+geopandas>=1.0,<2
+shapely>=2.0
+pyproj>=3.6
+
+# Mapping
+matplotlib>=3.9
+mapclassify>=2.8
+
+# Stats (Spearman diagnostics)
+scipy>=1.13
+
+# HUD PIT workbook is .xlsb
+pyxlsb>=1.0.10
+
+# Stage-3 optimization (maximal coverage demo)
+pulp>=2.8

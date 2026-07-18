@@ -1,0 +1,7 @@
+{
+  "mode": "degraded",
+  "normalization": "percentile",
+  "generated": "2026-07-18 21:18 UTC",
+  "tracts": 1613,
+  "no_data_tracts": 16
+}
