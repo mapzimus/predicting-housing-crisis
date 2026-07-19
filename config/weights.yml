@@ -71,6 +71,20 @@ transit_bands:
 commuter_rail_factor: 0.85
 
 # ---------------------------------------------------------------------------
+# Development Probability Index (DPI) — indicator weights (sum to 1.0).
+# "Where is market-rate growth and permitting momentum heading?" LODES gives
+# tract-level job change; BPS permits exist only at county level and are
+# broadcast to tracts (an ecological simplification, documented in
+# docs/methodology.md); ACS trend deltas supply demand-side momentum.
+dpi:
+  d_jobs_pct: 0.30              # LODES WAC job growth 2013->2022
+  county_permit_rate: 0.20      # 2023 permitted units per 1,000 existing units
+  county_permit_momentum: 0.10  # permit rate change 2013->2023
+  d_pop_pct: 0.20               # tract population change 2013->2023
+  d_real_value: 0.10            # real home-value appreciation
+  pct_multifamily5: 0.10        # absorptive multifamily fabric
+
+# ---------------------------------------------------------------------------
 trend:
   # Screening extrapolation only: x_2030 = x_2023 + factor * (x_2023 - x_2013)
   extrapolation_factor: 0.7

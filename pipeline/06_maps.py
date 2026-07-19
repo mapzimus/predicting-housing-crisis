@@ -145,6 +145,15 @@ def main() -> None:
                  "(PIT counts exist only at CoC level) · " + vintage,
                  "homelessness_pressure_proxy", line_color="#ffffff")
 
+    if "DPI" in gdf.columns and gdf["DPI"].notna().any():
+        quantile_map(gdf, counties, "DPI", "plasma",
+                     "Development Probability Index — Massachusetts",
+                     "Job growth (LODES 2013–2022) · county permit momentum (BPS) · "
+                     "demand-side trends · " + vintage,
+                     "development_probability", line_color="#ffffff")
+    else:
+        log("skipping DPI map (no development inputs in this mode)")
+
     if "d_rent_burden30" in gdf.columns and gdf["d_rent_burden30"].notna().any():
         gdf = gdf.assign(d_rent_burden30=gdf["d_rent_burden30"] * 100)  # pp for display
         diverging_map(gdf, counties, "d_rent_burden30",

@@ -20,6 +20,9 @@ trends:
 access:
 	$(PY) pipeline/04_access.py
 
+development:
+	$(PY) pipeline/08_development.py
+
 indices:
 	$(PY) pipeline/05_indices.py
 
@@ -32,7 +35,7 @@ optimize:
 validate:
 	$(PY) pipeline/99_validate.py
 
-all: download acs trends access indices maps validate
+all: download acs trends access development indices maps validate
 
 clean:
 	rm -rf data/raw/* outputs/maps/* outputs/tables/*

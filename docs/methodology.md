@@ -178,7 +178,29 @@ unemployment); in the pilot they correlate ≈0.5–0.9 depending on mode. The
 double-counting is accepted in v1 as deliberate emphasis on socioeconomic
 need, and is the first target of the Phase 2 PCA re-weighting.
 
-## 7. Degraded (keyless) mode
+## 7. Development Probability Index (DPI)
+
+RQ4's screening answer: *where is market-rate growth and permitting momentum
+heading?* Same normalization discipline as the other indices; indicator
+weights (config `dpi:` block):
+
+| Indicator | Weight | Source |
+|---|---|---|
+| Job growth 2013→2022 | 0.30 | LEHD LODES8 WAC, blocks→tracts (both years on 2020 geography — no crosswalk needed); denominator floored at 50 jobs so near-empty tracts don't explode |
+| County permit rate | 0.20 | Census BPS county annual: 2023 permitted units per 1,000 existing units (ACS B25002 denominator) |
+| County permit momentum | 0.10 | Δ permit rate 2013→2023 |
+| Population change | 0.20 | tract Δ 2013→2023 (crosswalked) |
+| Real value appreciation | 0.10 | Δ real median home value |
+| Multifamily fabric | 0.10 | share of units in 5+-unit structures |
+
+**Stated caveat:** permits exist publicly only at county level, so the two
+permit indicators are broadcast county→tract — visible as county banding on
+the DPI map, and the reason permit weight totals only 0.30. Tract-level
+signal comes from LODES, population, and value trends. Municipal permit
+scraping (or EOHLC production data) is the Phase 3 upgrade. DPI exists only
+in full (keyed) mode.
+
+## 8. Degraded (keyless) mode
 
 Without `CENSUS_API_KEY`, stage 02 records a skip marker and the indices
 rebuild from CDC SVI's own ACS-derived fields:
@@ -196,7 +218,7 @@ rebuild from CDC SVI's own ACS-derived fields:
 Degraded outputs are labeled "DEGRADED MODE" in `run_meta.json` and on every
 map subtitle. The two modes are not comparable — do not mix their outputs.
 
-## 8. No-data rule
+## 9. No-data rule
 
 Tracts with population < 50, or with > 50% of population in group quarters
 (dorms, prisons — their ACS housing economics are not market signals), are
@@ -204,7 +226,7 @@ masked to a **dedicated gray no-data class with its own legend entry** (16
 tracts, 1.0%, in the degraded pilot). They are never silently dropped and
 never blended into the color ramp.
 
-## 9. Cartographic specification
+## 10. Cartographic specification
 
 Per the classification discipline in the repo owner's mapping practice:
 
@@ -221,7 +243,7 @@ Per the classification discipline in the repo owner's mapping practice:
   credits on every image; county boundaries overlaid; 300-dpi archival PNG +
   `_web` PNG per map.
 
-## 10. Stage-3 optimization demo (maximal coverage)
+## 11. Stage-3 optimization demo (maximal coverage)
 
 A small Maximal Covering Location Problem over the suitability surface
 (Church & ReVelle 1974 [verify]):
@@ -239,7 +261,7 @@ burden-weighted renter households (full mode) or SVI cost-burdened population
 sites cover 57.9% of statewide demand within 5 km. This is a demo of the
 workflow's Stage 3 — budgets, capacities, and phasing belong to Phase 2.
 
-## 11. Known limitations (methodological)
+## 12. Known limitations (methodological)
 
 1. **Ecological inference:** every result describes places, not people; a
    high-HPP tract contains no information about any individual.

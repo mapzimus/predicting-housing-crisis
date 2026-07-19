@@ -123,6 +123,29 @@ def main() -> None:
 
     out.reset_index().to_parquet(PROCESSED / "access_svi_ej.parquet", index=False)
 
+    # Simplified transit geometry for the web explorer overlay (EPSG:4326).
+    rapid_arc = read_shp_from_zip(src["mbta_rapid"], "ARC").to_crs(epsg)
+    trains_arc = read_shp_from_zip(src["trains"], "ARC").to_crs(epsg)
+    if "COMMRAIL" in trains_arc.columns:
+        trains_arc = trains_arc[trains_arc["COMMRAIL"].astype(str).str.upper() == "Y"]
+    lines = gpd.GeoDataFrame(
+        {"kind": ["rapid"] * len(rapid_arc) + ["commuter"] * len(trains_arc)},
+        geometry=list(rapid_arc.geometry.simplify(80)) + list(trains_arc.geometry.simplify(80)),
+        crs=rapid_arc.crs,
+    ).to_crs(4326)
+    stations = gpd.GeoDataFrame(
+        {"kind": ["rapid"] * len(rapid) + ["commuter"] * len(commuter)},
+        geometry=list(rapid.geometry) + list(commuter.geometry),
+        crs=rapid.crs,
+    ).to_crs(4326)
+    for gdf_out, name in ((lines, "transit_lines"), (stations, "transit_stations")):
+        path = PROCESSED / f"{name}.geojson"
+        try:
+            gdf_out.to_file(path, driver="GeoJSON", COORDINATE_PRECISION=5)
+        except Exception:
+            gdf_out.to_file(path, driver="GeoJSON")
+        log(f"wrote {path.relative_to(PROCESSED.parent.parent)} ({len(gdf_out)} features)")
+
     # Face-validity: dense Suffolk should sit far closer to rapid transit
     # than rural Berkshire.
     by_county = out.reset_index().assign(county=lambda d: d["GEOID"].str[:5])

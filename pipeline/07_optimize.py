@@ -82,6 +82,18 @@ def main() -> None:
     TABLES.mkdir(parents=True, exist_ok=True)
     chosen.drop(columns=["geometry", "pt"]).to_csv(TABLES / "selected_sites.csv", index=False)
 
+    # Sites as points for the web explorer overlay.
+    sites = gpd.GeoDataFrame(
+        chosen[["GEOID", "NAMELSAD", "SUIT", "demand"]].round(1),
+        geometry=list(chosen["pt"]), crs=gdf.crs,
+    ).to_crs(4326)
+    sites_path = PROCESSED / "optimized_sites.geojson"
+    try:
+        sites.to_file(sites_path, driver="GeoJSON", COORDINATE_PRECISION=5)
+    except Exception:
+        sites.to_file(sites_path, driver="GeoJSON")
+    log(f"wrote {sites_path.name} ({len(sites)} sites)")
+
     counties = gpd.read_file(RAW / var_cfg["sources"]["counties_cb"]["dest"])
     counties = counties[counties["STATEFP"] == "25"].to_crs(epsg)
     fig, ax = plt.subplots(figsize=(14, 9))

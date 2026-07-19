@@ -16,9 +16,13 @@ places, not people; screening, not prophecy.
 
 ## Phase 2 — Deeper access, real weights, development probability
 
-- **Development Probability Index (RQ4):** Building Permits Survey trends +
-  LEHD LODES job growth + multifamily zoning capacity (MBTA Communities
-  Section 3A districts) → where market growth is heading
+- ✅ **Development Probability Index (RQ4)** — shipped: LODES8 job growth
+  2013→2022 + BPS county permit rate/momentum + demand-side trends
+  (methodology §7). Remaining upgrade: municipal permits / Section 3A
+  district capacity to replace the county broadcast.
+- ✅ **Interactive explorer web bundle** — shipped: enriched tract GeoJSON
+  (index surfaces, SUIT block scores for client-side re-weighting, HSI domain
+  scores, trend/2030 fields), transit lines/stations, optimized sites.
 - **GTFS bus networks** (MBTA bus + all RTAs) to fix the rail-only ACCESS
   bias that suppresses Springfield/PVTA-territory suitability
 - **Network isochrones** (walk-time service areas) replacing straight-line

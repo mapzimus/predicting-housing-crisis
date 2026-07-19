@@ -41,6 +41,19 @@ sources:
   ej2020:
     url: https://s3.us-east-1.amazonaws.com/download.massgis.digital.mass.gov/shapefiles/census2020/ej2020.zip
     dest: massgis/ej2020.zip
+  # Development Probability Index inputs (Phase 2)
+  lodes_wac_2022:
+    url: https://lehd.ces.census.gov/data/lodes/LODES8/ma/wac/ma_wac_S000_JT00_2022.csv.gz
+    dest: lodes/ma_wac_S000_JT00_2022.csv.gz
+  lodes_wac_2013:
+    url: https://lehd.ces.census.gov/data/lodes/LODES8/ma/wac/ma_wac_S000_JT00_2013.csv.gz
+    dest: lodes/ma_wac_S000_JT00_2013.csv.gz
+  bps_2023:
+    url: https://www2.census.gov/econ/bps/County/co2023a.txt
+    dest: bps/co2023a.txt
+  bps_2013:
+    url: https://www2.census.gov/econ/bps/County/co2013a.txt
+    dest: bps/co2013a.txt
 
 acs:
   base_url: https://api.census.gov/data

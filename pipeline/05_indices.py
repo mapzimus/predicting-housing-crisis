@@ -60,6 +60,11 @@ FULL_SPEC = {
     "employment_rate": ("employment_rate", "rank"),
     "svi_overall": ("svi_overall", "scale100"),
     "ej_share": ("ej_share", "scale100"),
+    # Development Probability Index members (stage 08)
+    "d_jobs_pct": ("d_jobs_pct", "rank"),
+    "county_permit_rate": ("county_permit_rate", "rank"),
+    "county_permit_momentum": ("county_permit_momentum", "rank"),
+    "d_pop_pct": ("d_pop_pct", "rank"),
 }
 
 # Substitutions when the ACS layer is absent (SVI EP_* fields are 0-100 percents).
@@ -136,6 +141,10 @@ def main() -> None:
         if trends_path.exists():
             trends = pd.read_parquet(trends_path).set_index("GEOID")
             acs = acs.join(trends, how="left")
+        dev_path = PROCESSED / "development.parquet"
+        if dev_path.exists():
+            dev = pd.read_parquet(dev_path).set_index("GEOID")
+            acs = acs.join(dev, how="left")
         df = df.join(acs, how="left")
         log(f"full mode: {len(df)} tracts with ACS + access layers")
     else:
@@ -177,10 +186,22 @@ def main() -> None:
     raw_suit = (pd.DataFrame(block_scores) * bw).sum(axis=1, min_count=1) / bw.sum()
     df["SUIT"] = normalize(raw_suit, "percentile")
 
-    for col in ("HSI", "HPP", "SUIT"):
+    # --- DPI: development probability (full mode with stage-08 inputs) ------
+    index_cols = ["HSI", "HPP", "SUIT"]
+    if "dpi" in w_cfg and "d_jobs_pct" in df.columns:
+        raw_dpi = weighted_members(df, w_cfg["dpi"], method, degraded, "DPI")
+        if raw_dpi is not None:
+            df["DPI"] = normalize(raw_dpi, "percentile")
+            index_cols.append("DPI")
+    else:
+        log("DPI skipped (no development inputs in this mode)")
+
+    for col in index_cols:
         df[col] = df[col].astype(float)
         df.loc[mask, col] = float("nan")
     df["no_data"] = mask
+    scored = df["SUIT"].dropna()
+    df["top_decile"] = df["SUIT"] >= scored.quantile(0.9)
 
     # --- Outputs ------------------------------------------------------------
     meta = {
@@ -198,13 +219,33 @@ def main() -> None:
     tracts = gpd.read_file(RAW / var_cfg["sources"]["tracts_cb"]["dest"])
     tracts = ensure_geoid(tracts, "GEOID", 11)[["GEOID", "NAMELSAD", "geometry"]]
     gdf = tracts.merge(out, on="GEOID", how="left").to_crs(var_cfg["projection"]["epsg_storage"])
+
+    # Web bundle: everything the interactive explorer needs — index surfaces,
+    # SUIT block scores (for client-side re-weighting), HSI domain scores (for
+    # popup bars), and trend/projection fields in display units (pp).
+    if "d_rent_burden30" in gdf.columns:
+        gdf["d_burden_pp"] = gdf["d_rent_burden30"] * 100
+        gdf["proj2030_burden_pct"] = gdf["proj2030_rent_burden30"] * 100
+    keep = [c for c in [
+        "GEOID", "NAMELSAD", "HSI", "HPP", "SUIT", "DPI",
+        "suit_need", "suit_access", "suit_vulnerability",
+        "hsi_cost_burden", "hsi_availability", "hsi_trajectory", "hsi_precarity",
+        "d_burden_pp", "proj2030_burden_pct", "d_real_rent",
+        "transit_score", "ej_share", "svi_overall", "top_decile", "no_data",
+        "geometry",
+    ] if c in gdf.columns]
+    web = gdf[keep].copy()
+    for c in web.columns:
+        if web[c].dtype.kind == "f":
+            web[c] = web[c].round(1)
+    for c in ("ej_share", "svi_overall"):  # 0-1 scales need finer precision
+        if c in web.columns:
+            web[c] = gdf[c].round(3)
     geojson_path = PROCESSED / "ma_tract_indices.geojson"
-    keep = ["GEOID", "NAMELSAD", "HSI", "HPP", "SUIT", "transit_score", "ej_share",
-            "svi_overall", "no_data", "geometry"]
     try:
-        gdf[keep].to_file(geojson_path, driver="GeoJSON", COORDINATE_PRECISION=5)
+        web.to_file(geojson_path, driver="GeoJSON", COORDINATE_PRECISION=5)
     except Exception:  # older GDAL without the layer option
-        gdf[keep].to_file(geojson_path, driver="GeoJSON")
+        web.to_file(geojson_path, driver="GeoJSON")
 
     TABLES.mkdir(parents=True, exist_ok=True)
     table_cols = [c for c in out.columns if c != "geometry"]

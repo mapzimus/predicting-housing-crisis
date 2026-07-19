@@ -107,7 +107,18 @@ def main() -> None:
     check(0.2 <= corr <= 0.95, f"HSI vs SVI correlation {corr:.2f} plausibly positive",
           hard=False)
 
+    if "DPI" in idx.columns:
+        dpi = idx["DPI"].dropna()
+        check(len(dpi) > 0 and dpi.between(0, 100).all(), "DPI scores in [0,100]")
+        check(
+            {"suit_need", "suit_access", "suit_vulnerability"} <= set(idx.columns),
+            "SUIT block scores exported (web re-weighting inputs)",
+        )
     check((PROCESSED / "ma_tract_indices.geojson").exists(), "GeoJSON export present")
+    check((PROCESSED / "transit_lines.geojson").exists(), "transit lines export present",
+          hard=False)
+    check((PROCESSED / "transit_stations.geojson").exists(), "transit stations export present",
+          hard=False)
     check((TABLES / "ma_tract_indices.csv").exists(), "CSV export present")
     check((TABLES / "top_decile_suitability.csv").exists(), "top-decile table present")
 

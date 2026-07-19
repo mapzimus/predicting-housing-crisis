@@ -21,7 +21,7 @@ screening model: nine public datasets in, three composite indices out, on
 | **Housing Stress Index (HSI)** | Where is housing stress most severe, and how has it moved since 2013? | ✅ v1 |
 | **Homelessness Pressure Proxy (HPP)** | Where do the community-level correlates of homelessness stack up? | ✅ v1 |
 | **Supportive-Housing Suitability (SUIT)** | Where would new supportive/public housing combine high need with high opportunity? | ✅ v1 (+ site-selection demo) |
-| **Development Probability** | Where is market growth and permitting momentum heading? | 🔜 Phase 2 |
+| **Development Probability (DPI)** | Where is market growth and permitting momentum heading? | ✅ v1.5 (LODES job growth + BPS permits + demand trends) |
 
 > **What this model is — and is not.** It is a *screening* model over
 > aggregate tract-level indicators: a transparent, re-weightable surface for
@@ -39,6 +39,7 @@ screening model: nine public datasets in, three composite indices out, on
 | [Housing Stress Index](outputs/maps/housing_stress_index.png) | Cost burden + availability + trajectory + precarity, percentile-scored statewide |
 | [Suitability Index](outputs/maps/suitability_index.png) | Need (45%) + opportunity access (35%) + vulnerability (20%) |
 | [Homelessness Pressure — proxy](outputs/maps/homelessness_pressure_proxy.png) | Correlate composite; **not observed homelessness** (PIT exists only at CoC level) |
+| [Development Probability](outputs/maps/development_probability.png) | LODES job growth · county permit momentum · demand-side trends |
 | [Rent-burden trend 2013→2023](outputs/maps/trend_rent_burden.png) | Diverging, centered on zero; red = worsening *(full mode)* |
 | [Priority tracts](outputs/maps/priority_tracts.png) | Top-decile suitability over the MBTA rapid-transit + commuter-rail network |
 | [Optimized sites](outputs/maps/optimized_sites.png) | Maximal-coverage demo: 25 sites, 5 km radius (`make optimize`) |
@@ -63,13 +64,19 @@ lines; dollar deltas are CPI-adjusted; a labeled persistence extrapolation
 screens toward ~2030. Full math: [docs/methodology.md](docs/methodology.md).
 
 ```
-ACS 2019–23 ─┐                                    ┌─ Housing Stress Index
-ACS 2009–13 ─┤  01 download   04 access           ├─ Homelessness Pressure (proxy)
-SVI 2022    ─┤  02 acs_build  05 indices  ──────► ├─ Suitability Index
-MassGIS ×3  ─┤  03 trends     06 maps             ├─ 5 choropleths + tables
-HUD PIT     ─┘                07 optimize (opt.)  └─ MCLP site demo
-                              99 validate
+ACS 2019–23 ─┐                                     ┌─ Housing Stress Index
+ACS 2009–13 ─┤  01 download    05 indices          ├─ Homelessness Pressure (proxy)
+SVI 2022    ─┤  02 acs_build   06 maps    ──────►  ├─ Suitability Index
+MassGIS ×3  ─┤  03 trends      07 optimize (opt.)  ├─ Development Probability
+LODES ×2    ─┤  04 access      08 development      ├─ 6 choropleths + tables
+BPS permits ─┤  99 validate                        ├─ MCLP site demo
+HUD PIT     ─┘                                     └─ web bundle (tracts + transit + sites GeoJSON)
 ```
+
+The web bundle powers the interactive tract explorer at
+[mapzimus.com/lab/housing-crisis](https://mapzimus.com/lab/housing-crisis/) —
+six switchable surfaces, transit/site overlays, and live re-weighting of the
+suitability index in the browser.
 
 ## Quickstart
 
@@ -106,10 +113,11 @@ make optimize          # optional: the maximal-coverage site demo
 ## Data sources
 
 U.S. Census Bureau (ACS 5-year 2019–2023 & 2009–2013, cartographic
-boundaries, tract relationship files) · HUD (PIT counts 2007–2024, validation
-only) · CDC/ATSDR (Social Vulnerability Index 2022) · MassGIS (MBTA rapid
-transit, trains, 2020 Environmental Justice populations — Bureau of
-Geographic Information, Commonwealth of Massachusetts). Details and terms:
+boundaries, tract relationship files, Building Permits Survey) · U.S. Census
+Bureau LEHD (LODES8 workplace jobs 2013 & 2022) · HUD (PIT counts 2007–2024,
+validation only) · CDC/ATSDR (Social Vulnerability Index 2022) · MassGIS
+(MBTA rapid transit, trains, 2020 Environmental Justice populations — Bureau
+of Geographic Information, Commonwealth of Massachusetts). Details and terms:
 [docs/data-dictionary.md](docs/data-dictionary.md).
 
 ## Author

@@ -123,14 +123,42 @@ registration except the free Census API key.
 - **Role:** `ej_share` in the vulnerability block; Stage-4 equity validation
 - **Terms:** MassGIS credit as above
 
+## 10. LEHD LODES8 Workplace Area Characteristics (2013 & 2022)
+
+- **Agency:** U.S. Census Bureau, LEHD program
+- **URLs:** `https://lehd.ces.census.gov/data/lodes/LODES8/ma/wac/ma_wac_S000_JT00_{2013,2022}.csv.gz`
+  (~1.1–1.2 MB each)
+- **Geography:** 2020 census blocks — LODES8 publishes *all* years on 2020
+  geography, so 2013 vs 2022 needs no crosswalk; blocks aggregate to tracts by
+  GEOID prefix (first 11 chars of `w_geocode`)
+- **Fields used:** `w_geocode`, `C000` (total jobs)
+- **Role:** tract job growth 2013→2022, the highest-weighted DPI indicator;
+  99.4% tract coverage in the pilot (3.27M → 3.57M statewide jobs)
+- **Gotcha:** growth denominators floored at 50 jobs so near-empty tracts
+  don't produce explosive ratios
+- **Terms:** public domain
+
+## 11. Census Building Permits Survey (county annual, 2013 & 2023)
+
+- **Agency:** U.S. Census Bureau
+- **URLs:** `https://www2.census.gov/econ/bps/County/co{2013,2023}a.txt`
+- **Format gotchas:** two stacked header rows with group labels offset over
+  the middle column of each Bldgs/Units/Value triple, ragged row widths, and
+  latin-1 encoding — the stage-08 parser pads widths and matches the
+  `FIPS State`/`FIPS County` pair explicitly
+- **Fields used:** county FIPS + the four size-class `Units` columns
+  (1, 2, 3–4, 5+ units)
+- **Role:** county permitted-units rate (per 1,000 existing units, ACS B25002
+  denominator) and its 2013→2023 momentum — broadcast county→tract for DPI,
+  an ecological simplification stated in methodology §7
+- **Terms:** public domain
+
 ---
 
 ## Deferred datasets (documented candidates, not in v1)
 
 | Dataset | Why deferred |
 |---|---|
-| Census Building Permits Survey (county) | county-level only; belongs to Phase 2's Development Probability Index rather than a crude tract downscale |
-| LEHD LODES (jobs) | replaces the employment-rate proxy with real job accessibility in Phase 2 |
 | HUD CHAS (tract housing problems) | awkward table structure, 2-year vintage lag; adds depth-of-need detail later |
 | GTFS bus networks (MBTA + RTAs) | corrects the rail-only ACCESS bias (methodology §6); Phase 2 |
 | EOHLC Chapter 40B Subsidized Housing Inventory | municipal XLSX with format churn; existing-supply overlay later |
